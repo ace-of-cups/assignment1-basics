@@ -19,3 +19,4 @@ return "".join([bytes([b]).decode("utf-8") for b in bytestring])```
   - This function is incorrect because it attempts to decode each byte individually, however we know that an individual byte does not correspond an individual character. The function cannot handle characters represented in more than one byte(i.e. "ñ", "è", "ç", etc.), if any of these characters are encountered, or even something like an emoji, then the function will produce an error as the decoder will know what to do with a byte that represents only a part of the character. An example of input that provide incorrect result is "Feliz año nuevo!"
 
 - Give a two-byte sequence that does not decode to any Unicode character(s)
+  - Unicode uses a system of suffixes to determine which byte is leading and which bytes are the continuation of a Unicode character. Therefor, a sequence such as 11011111 11111111 would not decode, as all continuation bytes must begin with the suffix 10. 
