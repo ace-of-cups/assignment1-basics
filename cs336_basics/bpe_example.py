@@ -9,6 +9,20 @@ def byte_decode(indices: list[int]) -> str:
     string = string_bytes.decode("utf-8")
     return string
 
+def merge(pre_token: tuple[bytes, ...], pair: tuple[bytes,bytes]):
+    x, y = pair
+    for i in range(0, len(pre_token) - 1):
+        if pre_token[i] == x and pre_token[i+1]:
+            # this pre_token conains our pair of interest
+            # build new tuple with slices of the old pre token
+            # sandwiching our merged pair
+            # that's our new pre_token 
+            merged = x + y 
+            pre_token = pre_token[:i] + (merged) + pre_token[i + 2:] 
+    return pre_token
+
+        
+
 def bpe_example(corpus, n_merges):
 
     # intitialize vocab as a dictionary if index to bye :: index -> bytes
@@ -38,7 +52,7 @@ def bpe_example(corpus, n_merges):
         for pre_token, count in freq_table.items():
 
             for x, y in zip(pre_token, pre_token[1:]):
-    
+
                 # Count the occurence of each pair
                 pair = x + y
                 if not pair in pairs:
@@ -51,23 +65,29 @@ def bpe_example(corpus, n_merges):
                 if greatest_count <= pair_count:
                     greatest_count = pair_count
                     greatest_pair_tuple = (x, y)
-                    greatest_pair_merge = x + y
-            
+                    greatest_pair_merge = (x + y,)
+ 
         merges.append(greatest_pair_merge)
-        
+
         #substitute in merged sequences
-        for pre_token_bytes in freq_table.keys():
-            if greatest_pair_tuple in pre_token_bytes:
-                
+        for pre_token, count in freq_table.items():
+            for i in range(0, len(pre_token) - 1):
+                if pre_token[i] == x and pre_token[i+1]:
+                    # this pre_token conains our pair of interest
+                    # build new tuple with slices of the old pre token
+                    # sandwiching our merged pair
+                    # that's our new pre_token 
+                    pre_token = pre_token[:i] + (greatest_pair_merge) + pre_token[i + 2:]
+                    print(pre_token)
                 
 
         # missing steps : 
         #   merge the pairs in each pre_taken
+    #for k, v in pairs.items():
+    #    print(f"{k} : {v}")
 
-    for k, v in pairs.items():
-        print(f"{k} : {v}")
     print()
-    print(f"Greatest pair : {greatest_pair}")
+    print(f"Greatest pair : {greatest_pair_merge}")
     print()
     print(f"Merges : {merges}")
 
